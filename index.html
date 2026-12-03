@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L'avion bleu - jeu d'avion gratuit</title>
+<meta name="description" content="Un petit jeu d'avion gratuit : évite les orages, attrape les étoiles. Jouable sur ordinateur et téléphone.">
+<meta name="theme-color" content="#0b2350">
+<meta property="og:title" content="L'avion bleu - jeu d'avion gratuit">
+<meta property="og:description" content="Évite les orages, attrape les étoiles, bats ton record. Gratuit, sur ordinateur et téléphone.">
+<meta property="og:type" content="website">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* VOICE: joyeux, affiche de meeting aérien
+   IDEA: le programme d'un spectacle aérien : la piste, puis le vol
+   PICTURE: le jeu lui-même, en grand, juste sous le titre
+   COLOUR and TYPE: bleu ciel dominant, bleu nuit, jaune soleil ; police système
+   LAYOUT: barre de navigation, jeu, règles, partage, pied de page */
+:root{color-scheme:light dark;--bg:light-dark(#e6f2ff,#0a1530);--ink:light-dark(#0b2350,#e8f0ff);--soft:light-dark(#3d5684,#a9bce3);--card:light-dark(#ffffff,#13224a);--line:light-dark(#c9ddf5,#22386b);--blue:#1e6fe0;--navy:#0b2350;--sun:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none;white-space:nowrap}
+.logo svg{width:38px;height:22px}
+.links{display:flex;gap:4px;flex-wrap:wrap}
+.links a{text-decoration:none;padding:10px 12px;border-radius:999px;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+.links a:hover,.links a:focus-visible{background:rgba(255,255,255,.12);outline:none}
+.links a.cta{background:var(--sun);color:var(--navy)}
+.hero{padding-bottom:24px}
+.hero .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+h1{font-size:clamp(34px,5.5vw,52px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+h1 span{color:var(--blue)}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 18px;font-weight:800;text-wrap:balance}
+.sub{margin:0;color:var(--soft);font-size:17px;max-width:46ch}
+#jouer{padding-top:0}
+#box{position:relative;height:clamp(360px,66vh,640px);border-radius:22px;overflow:hidden;background:#4aa8ff;box-shadow:0 18px 40px -18px rgba(11,35,80,.55),inset 0 0 0 1px rgba(255,255,255,.25);touch-action:none;user-select:none;cursor:crosshair}
+#box:fullscreen{border-radius:0;height:100%}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;pointer-events:none}
+.hud .grp{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:rgba(11,35,80,.72);color:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px;white-space:nowrap;backdrop-filter:blur(4px)}
+.pill b{color:var(--sun);font-weight:800}
+#lives{color:#ff7d8f;letter-spacing:2px}
+#fs{position:absolute;right:12px;bottom:12px;min-height:44px;padding:0 16px;font-size:15px;background:rgba(11,35,80,.72);color:#fff;box-shadow:none}
+#ov{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(8,26,64,.35)}
+#ov[hidden]{display:none}
+.panel{background:var(--card);color:var(--ink);border-radius:20px;padding:24px 26px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+.panel h2{font-size:32px;margin:0 0 8px}
+.panel p{margin:0 0 16px;color:var(--soft)}
+.big{font-size:52px;font-weight:800;line-height:1;color:var(--blue);margin:4px 0 6px}
+button{font:inherit;font-weight:800;font-size:17px;min-height:48px;padding:0 28px;border:0;border-radius:999px;background:var(--sun);color:#0b2350;cursor:pointer;box-shadow:0 4px 0 #c99a00}
+button:hover{filter:brightness(1.05)}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #c99a00}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.rec{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;color:var(--soft);font-size:15px;margin-top:12px}
+.rec b{color:var(--ink)}
+kbd{font:600 13px "Segoe UI",Roboto,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.rules{background:var(--card);border-block:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--bg);border-radius:18px;padding:20px}
+.card svg{width:56px;height:56px;display:block;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:19px}
+.card p{margin:0;color:var(--soft)}
+.share{background:var(--blue);color:#fff}
+.share .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.share h2{color:#fff}
+.share p{margin:0 0 10px;max-width:60ch;color:#dbe9ff}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{background:rgba(255,255,255,.12);border-radius:14px;padding:12px 16px}
+.steps b{color:var(--sun)}
+footer{background:var(--navy);color:#a9bce3;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding:22px max(5vw,16px)}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.share .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#box{border-radius:16px}.pill{font-size:14px;padding:5px 11px}.links a{padding:8px 10px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#jouer"><svg viewBox="0 0 76 44" aria-hidden="true"><path d="M10 18 0 2h8l14 16z" fill="#5aa6ff"/><ellipse cx="38" cy="22" rx="34" ry="10" fill="#1e6fe0"/><path d="M30 24h16L36 42H24z" fill="#0f4aa3"/><ellipse cx="51" cy="18" rx="7" ry="4" fill="#cfeaff"/><circle cx="72" cy="22" r="4" fill="#ffd23f"/></svg>L'avion bleu</a>
+    <div class="links">
+      <a href="#regles">Comment jouer</a>
+      <a href="#partager">Partager</a>
+      <a class="cta" href="#jouer">Jouer</a>
+    </div>
+  </div>
+</nav>
+
+<header class="band hero">
+  <div class="wrap">
+    <h1>Pilote <span>l'avion bleu</span></h1>
+    <p class="sub">Un petit jeu gratuit : évite les orages, attrape les étoiles, bats ton record. Sur ordinateur ou téléphone.</p>
+  </div>
+</header>
+
+<section class="band" id="jouer">
+  <div class="wrap">
+    <div id="box" tabindex="0" aria-label="Zone de jeu">
+      <canvas id="cv"></canvas>
+      <div class="hud">
+        <div class="grp"><span class="pill">Score <b id="sc">0</b></span><span class="pill">Étoiles <b id="st">0</b></span></div>
+        <span class="pill" id="lives" aria-label="Vies">♥♥♥</span>
+      </div>
+      <button id="fs" type="button">Plein écran</button>
+      <div id="ov">
+        <div class="panel" role="dialog" aria-live="polite">
+          <h2 id="ovT">Prêt au décollage ?</h2>
+          <div class="big" id="ovS" hidden>0</div>
+          <p id="ovP">Bouge la souris ou ton doigt dans le ciel, ou utilise les flèches <kbd>↑</kbd> <kbd>↓</kbd>.</p>
+          <button id="go" type="button">Décoller</button>
+        </div>
+      </div>
+    </div>
+    <div class="rec"><span>Ton record : <b id="bestTxt">0</b> (gardé sur cet appareil)</span><span><kbd>P</kbd> pause · <kbd>Entrée</kbd> rejouer</span></div>
+  </div>
+</section>
+
+<section class="band rules" id="regles">
+  <div class="wrap">
+    <h2>Comment jouer</h2>
+    <div class="grid">
+      <div class="card">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#1e6fe0"/><path d="M28 12v32M18 22l10-10 10 10M18 34l10 10 10-10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Piloter</h3>
+        <p>L'avion suit ta souris ou ton doigt. Au clavier : <kbd>↑</kbd> <kbd>↓</kbd> ou <kbd>W</kbd> <kbd>S</kbd>.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#0b2350"/><path d="M28 11l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd23f"/></svg>
+        <h3>Gagner des points</h3>
+        <p>Chaque étoile vaut 25 points. Plus tu voles longtemps, plus ton score monte.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#646d82"/><circle cx="20" cy="26" r="8" fill="#fff"/><circle cx="30" cy="22" r="10" fill="#fff"/><circle cx="38" cy="27" r="7" fill="#fff"/><path d="M30 33l-5 8h6l-4 8" stroke="#ffd23f" stroke-width="3" fill="none" stroke-linejoin="round"/></svg>
+        <h3>Éviter les orages</h3>
+        <p>Tu as 3 vies. Les nuages d'orage arrivent de plus en plus vite : reste concentré !</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band share" id="partager">
+  <div class="wrap">
+    <div>
+      <h2>Joue avec tes amis</h2>
+      <p>Envoie le lien de cette page à tes amis et comparez vos records. Rien à installer : le jeu marche directement dans le navigateur.</p>
+    </div>
+    <ol class="steps">
+      <li><b>Sur Android :</b> menu de Chrome, puis « Ajouter à l'écran d'accueil ».</li>
+      <li><b>Sur iPhone :</b> bouton Partager de Safari, puis « Sur l'écran d'accueil ».</li>
+      <li><b>Sur ordinateur :</b> clique sur « Plein écran » pendant la partie.</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><span>L'avion bleu · jeu gratuit · <a id="src" href="https://github.com/" hidden>code source sur GitHub</a></span><a href="#jouer">Retour en haut</a></div>
+</footer>
+
+<script>
+{const h=location.hostname,a=document.getElementById('src');if(h.endsWith('.github.io')){const u=h.split('.')[0],r=location.pathname.split('/').filter(Boolean)[0]||h;a.href='https://github.com/'+u+'/'+r;a.hidden=false}}
+
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),box=document.getElementById('box');
+const ov=document.getElementById('ov'),ovT=document.getElementById('ovT'),ovS=document.getElementById('ovS'),ovP=document.getElementById('ovP'),go=document.getElementById('go');
+const scEl=document.getElementById('sc'),stEl=document.getElementById('st'),lvEl=document.getElementById('lives'),bestEl=document.getElementById('bestTxt');
+let W=0,H=0,S=1;
+const size=()=>{const d=Math.min(window.devicePixelRatio||1,2);W=box.clientWidth;H=box.clientHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);S=Math.max(.7,Math.min(1.4,H/430));if(!P.y)P.y=P.ty=H/2};
+const P={x:0,y:0,ty:0,vy:0};
+const ro=new ResizeObserver(size);ro.observe(box);
+
+let best=0;try{best=+localStorage.getItem('avionBleuBest')||0}catch(e){}
+bestEl.textContent=best;
+
+let state='menu',score=0,stars=0,lives=3,spd=0,t=0,inv=0,shake=0,prop=0,last=0,spO=0,spI=0;
+let obs=[],items=[],parts=[],keys={};
+const bg=Array.from({length:9},()=>({x:Math.random(),y:.05+Math.random()*.6,s:.5+Math.random()*.9,v:.25+Math.random()*.5}));
+const isDark=()=>{const th=document.documentElement.dataset.theme;return th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+function reset(){score=0;stars=0;lives=3;t=0;inv=1;obs=[];items=[];parts=[];spO=.8;spI=1.2;P.y=P.ty=H/2;P.vy=0}
+function start(){reset();state='play';ov.hidden=true;box.focus?.()}
+function pause(){if(state==='play'){state='pause';show('Pause','','Reprends quand tu veux.','Continuer')}else if(state==='pause'){state='play';ov.hidden=true}}
+function over(){state='over';const s=Math.floor(score);const rec=s>best;if(rec){best=s;try{localStorage.setItem('avionBleuBest',best)}catch(e){}}bestEl.textContent=best;
+  show(rec?'Nouveau record !':'Atterrissage forcé !',s,(rec?'Bravo, pilote ! ':'Record : '+best+'. ')+stars+' étoile'+(stars>1?'s':'')+' attrapée'+(stars>1?'s':'')+'.','Rejouer')}
+function show(title,big,text,label){ovT.textContent=title;ovS.hidden=big==='';ovS.textContent=big;ovP.textContent=text;go.textContent=label;ov.hidden=false;go.focus()}
+go.addEventListener('click',()=>state==='pause'?pause():start());
+
+const setY=e=>{const r=box.getBoundingClientRect();P.ty=e.clientY-r.top};
+box.addEventListener('pointermove',setY);
+box.addEventListener('pointerdown',setY);
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+  if(['arrowup','arrowdown',' '].includes(k)&&state==='play')e.preventDefault();
+  if(k==='p'||k==='escape'){pause();return}
+  if((k==='enter'||k===' ')&&(state==='menu'||state==='over')&&document.activeElement!==go){e.preventDefault();start();return}
+  keys[k]=true});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()});
+
+function burst(x,y,c,n){for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(40,160)*S;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.4,.8),c})}}
+
+function update(dt){
+  const play=state==='play';
+  t+=dt;prop+=dt*40;
+  spd=play?W*(.33+Math.min(t,90)*.006):W*.18;
+  for(const c of bg){c.x-=c.v*dt*spd/W*.35;if(c.x<-.2){c.x=1.2;c.y=.05+Math.random()*.6}}
+  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=120*dt;p.l-=dt}
+  parts=parts.filter(p=>p.l>0);
+  P.x=W*.2;
+  if(!play){if(state==='menu')P.ty=H/2+Math.sin(t*1.6)*H*.08;P.y+=(P.ty-P.y)*Math.min(1,dt*3);P.vy=0;return}
+  if(keys.arrowup||keys.w)P.ty-=H*1.1*dt;
+  if(keys.arrowdown||keys.s)P.ty+=H*1.1*dt;
+  P.ty=Math.max(34*S,Math.min(H-50*S,P.ty));
+  const ny=P.y+(P.ty-P.y)*Math.min(1,dt*7);P.vy=(ny-P.y)/dt;P.y=ny;
+  score+=dt*10;inv-=dt;shake=Math.max(0,shake-dt*3);
+  spO-=dt;spI-=dt;
+  if(spO<=0){obs.push({x:W+60*S,y:rnd(40*S,H-70*S),r:rnd(26,44)*S,w:rnd(0,6)});spO=Math.max(.42,1.15-t*.012)*rnd(.75,1.25)}
+  if(spI<=0){items.push({x:W+30*S,y:rnd(40*S,H-70*S),a:0});spI=rnd(1.1,2)}
+  for(const o of obs){o.x-=spd*dt;o.w+=dt}
+  for(const s of items){s.x-=spd*dt;s.a+=dt*3}
+  obs=obs.filter(o=>o.x>-o.r*2);
+  const pr=17*S;
+  items=items.filter(s=>{if(s.x<-30)return false;if(Math.hypot(s.x-P.x,s.y-P.y)<pr+14*S){stars++;score+=25;burst(s.x,s.y,'#ffd23f',14);return false}return true});
+  if(inv<=0)for(const o of obs){if(Math.hypot(o.x-P.x,o.y-P.y)<o.r*.72+pr){lives--;inv=1.6;shake=1;burst(P.x,P.y,'#ffffff',18);if(lives<=0){over();break}}}
+}
+
+function hills(c,amp,base,f,off){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W+20;x+=20)ctx.lineTo(x,H-base-Math.sin((x+off)/f)*amp-Math.sin((x+off)/(f*.43))*amp*.4);ctx.lineTo(W,H);ctx.fill()}
+function puff(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();for(const [dx,dy,k] of [[-.55,.15,.55],[0,-.2,.72],[.55,.12,.58],[.05,.25,.6]]){ctx.moveTo(x+dx*r+k*r,y+dy*r);ctx.arc(x+dx*r,y+dy*r,k*r,0,6.283)}ctx.fill()}
+function star(x,y,r,a){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();for(let i=0;i<10;i++){const rr=i%2?r*.45:r,an=i*Math.PI/5-Math.PI/2;ctx.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}ctx.closePath();ctx.fillStyle='#ffd23f';ctx.shadowColor='rgba(255,210,63,.8)';ctx.shadowBlur=12;ctx.fill();ctx.restore()}
+function storm(o,dark){
+  puff(o.x+o.r*.08,o.y+o.r*.12,o.r,'rgba(20,28,48,.25)');
+  puff(o.x,o.y,o.r,dark?'#3a4360':'#646d82');
+  puff(o.x-o.r*.08,o.y-o.r*.1,o.r*.82,dark?'#4b5576':'#7c8599');
+  if(Math.sin(o.w*7)>.2){ctx.strokeStyle='#ffe14d';ctx.lineWidth=3*S;ctx.lineJoin='round';ctx.beginPath();const b=o.y+o.r*.6;ctx.moveTo(o.x,b);ctx.lineTo(o.x-o.r*.18,b+o.r*.35);ctx.lineTo(o.x+o.r*.05,b+o.r*.35);ctx.lineTo(o.x-o.r*.12,b+o.r*.75);ctx.stroke()}
+}
+function plane(x,y,s,tilt){
+  ctx.save();ctx.translate(x,y);ctx.rotate(tilt);ctx.scale(s,s);
+  ctx.fillStyle='rgba(0,0,0,.12)';ctx.beginPath();ctx.ellipse(-2,26,30,5,0,0,6.283);ctx.fill();
+  ctx.fillStyle='#1557b8';ctx.beginPath();ctx.moveTo(-26,-3);ctx.lineTo(-40,-22);ctx.lineTo(-31,-22);ctx.lineTo(-14,-3);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(-42,5);ctx.lineTo(-24,5);ctx.fill();
+  const g=ctx.createLinearGradient(0,-12,0,12);g.addColorStop(0,'#5aa6ff');g.addColorStop(.55,'#1e6fe0');g.addColorStop(1,'#0e4aa8');
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,36,11,0,0,6.283);ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.fillRect(-26,1,46,2.5);
+  ctx.fillStyle='#cfeaff';ctx.beginPath();ctx.ellipse(13,-5,8,5,-.15,0,6.283);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(11,-6.5,3,1.6,-.2,0,6.283);ctx.fill();
+  ctx.fillStyle='#0f4aa3';ctx.beginPath();ctx.moveTo(-8,3);ctx.lineTo(9,3);ctx.lineTo(-2,22);ctx.lineTo(-15,22);ctx.fill();
+  ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(35,0,4.5,0,6.283);ctx.fill();
+  ctx.fillStyle='rgba(30,40,60,.55)';ctx.beginPath();ctx.ellipse(39,0,2,15*Math.abs(Math.sin(prop))+2,0,0,6.283);ctx.fill();
+  ctx.restore();
+}
+
+function draw(){
+  const dark=isDark();
+  ctx.save();
+  if(shake)ctx.translate(rnd(-6,6)*shake,rnd(-6,6)*shake);
+  const g=ctx.createLinearGradient(0,0,0,H);
+  if(dark){g.addColorStop(0,'#081638');g.addColorStop(1,'#2b4a8c')}else{g.addColorStop(0,'#3d9bff');g.addColorStop(1,'#c4e7ff')}
+  ctx.fillStyle=g;ctx.fillRect(-10,-10,W+20,H+20);
+  if(dark){ctx.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<40;i++){const sx=(i*137.5+t*4)%W,sy=(i*71.3)%(H*.6);ctx.fillRect(W-sx,sy,1.6,1.6)}}
+  ctx.fillStyle=dark?'#f2f0d8':'#ffe680';ctx.shadowColor=dark?'rgba(255,255,220,.5)':'rgba(255,220,80,.9)';ctx.shadowBlur=40;
+  ctx.beginPath();ctx.arc(W*.82,H*.2,Math.min(W,H)*.075,0,6.283);ctx.fill();ctx.shadowBlur=0;
+  for(const c of bg)puff(c.x*W,c.y*H,34*c.s*S,dark?'rgba(200,215,255,.18)':'rgba(255,255,255,.85)');
+  const off=t*spd;
+  hills(dark?'#1d3466':'#8fc8f0',22*S,70*S,170,off*.25);
+  hills(dark?'#13274d':'#3f9f6a',16*S,28*S,110,off*.6);
+  for(const s of items)star(s.x,s.y,13*S,s.a);
+  for(const o of obs)storm(o,dark);
+  if(!(state==='play'&&inv>0&&Math.floor(inv*10)%2))plane(P.x,P.y,S,Math.max(-.45,Math.min(.45,P.vy/(H*2.2))));
+  for(const p of parts){ctx.globalAlpha=Math.max(0,p.l*1.4);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,3*S,0,6.283);ctx.fill()}
+  ctx.globalAlpha=1;ctx.restore();
+  scEl.textContent=Math.floor(score);stEl.textContent=stars;lvEl.textContent='♥'.repeat(Math.max(0,lives))+'♡'.repeat(3-Math.max(0,lives));
+}
+
+function loop(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;if(W&&state!=='pause')update(dt);if(W)draw();requestAnimationFrame(loop)}
+const fsB=document.getElementById('fs');
+fsB.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await box.requestFullscreen()}catch(e){fsB.hidden=true}});
+document.addEventListener('fullscreenchange',()=>{fsB.textContent=document.fullscreenElement?'Quitter':'Plein écran'});
+if(!box.requestFullscreen)fsB.hidden=true;
+size();requestAnimationFrame(loop);
+}
+
+</script>
+</body>
+</html>
