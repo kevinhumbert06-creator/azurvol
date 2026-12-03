@@ -1,6 +1,6 @@
 {
-  "name": "L'avion bleu",
-  "short_name": "Avion bleu",
+  "name": "Azurvol",
+  "short_name": "Azurvol",
   "description": "Évite les orages, attrape les étoiles, bats ton record.",
   "start_url": "./",
   "display": "standalone",
