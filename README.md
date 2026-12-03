@@ -1,6 +1,6 @@
-# L'avion bleu
+# Azurvol
 
-Un petit jeu d'avion gratuit, jouable dans le navigateur, sur ordinateur et sur téléphone.
+Azurvol est un petit jeu d'avion gratuit, jouable dans le navigateur, sur ordinateur et sur téléphone.
 Pilote l'avion bleu, évite les nuages d'orage et attrape les étoiles pour battre ton record.
 
 ## Jouer
