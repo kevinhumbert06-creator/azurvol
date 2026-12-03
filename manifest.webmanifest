@@ -1,0 +1,11 @@
+{
+  "name": "L'avion bleu",
+  "short_name": "Avion bleu",
+  "description": "Évite les orages, attrape les étoiles, bats ton record.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b2350",
+  "theme_color": "#0b2350",
+  "lang": "fr",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
